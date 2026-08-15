@@ -18,7 +18,8 @@ venv/
 /data/
 chroma/
 mineru_output/
-/benchmark/results/
+/benchmark/results/*
+!/benchmark/results/latest/
 *.log
 *.aux
 *.bbl

@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import csv
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -56,7 +57,15 @@ async def run_benchmark(max_rounds: int, max_slices: int, plot: bool) -> None:
             print(f"[warn] no markdown under {folder}, skipping")
             continue
         markdown = md_files[0].read_text(encoding="utf-8")
-        cleaned, _ = filt.clean(markdown, folder / "images")
+        # clean() physically purges noise images; stage a copy so the
+        # tracked dataset under benchmark/data/ stays pristine
+        images_dir = folder / "images"
+        staged = out_dir / paper / "_images"
+        if images_dir.is_dir():
+            shutil.copytree(images_dir, staged, dirs_exist_ok=True)
+            cleaned, _ = filt.clean(markdown, staged)
+        else:
+            cleaned, _ = filt.clean(markdown, None)
         chapters = split_markdown_into_chapters(cleaned)
         if max_slices > 0:
             chapters = chapters[:max_slices]
@@ -64,11 +73,12 @@ async def run_benchmark(max_rounds: int, max_slices: int, plot: bool) -> None:
         print(f"== {paper}: {len(chapters)} slices ==")
         for idx, chapter in enumerate(chapters):
             slice_dir = out_dir / paper / f"slice_{idx:03d}"
+            llm.reset_budget()  # budget is per-task; client is reused across slices
             t0 = time.time()
             try:
                 result = await run_fast_pipeline(
                     chapter.content,
-                    images_dir=folder / "images",
+                    images_dir=staged,
                     work_dir=slice_dir,
                     llm=llm,
                     settings=settings,

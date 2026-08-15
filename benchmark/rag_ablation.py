@@ -77,7 +77,15 @@ async def run_ablation(max_chapters: int, judge: bool) -> None:
             continue
         markdown = md_files[0].read_text(encoding="utf-8")
         filt = DualViewFilter(settings=settings)
-        cleaned, _ = filt.clean(markdown, folder / "images")
+        # clean() physically purges noise images; stage a copy so the
+        # tracked dataset under benchmark/data/ stays pristine
+        images_dir = folder / "images"
+        staged = out_dir / paper / "_images"
+        if images_dir.is_dir():
+            shutil.copytree(images_dir, staged, dirs_exist_ok=True)
+            cleaned, _ = filt.clean(markdown, staged)
+        else:
+            cleaned, _ = filt.clean(markdown, None)
         chapters = split_markdown_into_chapters(cleaned)[:max_chapters]
         library.add_markdown(md_files[0], paper, paper)
 
@@ -88,7 +96,7 @@ async def run_ablation(max_chapters: int, judge: bool) -> None:
                 work.mkdir(parents=True, exist_ok=True)
                 context = await _build_context(mode, library, chapter)
                 row = await _run_regime(
-                    llm, settings, work, folder / "images", chapter, mode, context, judge
+                    llm, settings, work, staged, chapter, mode, context, judge
                 )
                 row.update(paper=paper, chapter=idx, title=chapter.title[:60])
                 rows.append(row)
@@ -117,6 +125,7 @@ async def _build_context(mode: str, library, chapter) -> str:
 
 
 async def _run_regime(llm, settings, work: Path, images_dir: Path, chapter, mode, context, judge):
+    llm.reset_budget()  # budget is per-task; client is reused across regimes
     if images_dir.is_dir():
         shutil.copytree(images_dir, work / "images", dirs_exist_ok=True)
     (work / "main.tex").write_text(MINIMAL_MAIN, encoding="utf-8")

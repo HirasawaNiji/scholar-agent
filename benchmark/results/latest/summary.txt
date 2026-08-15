@@ -1,0 +1,9 @@
+slices=76  success=71 (93%)
+cumulative success after <= 0 repair rounds: 57/76 = 75%
+cumulative success after <= 1 repair rounds: 71/76 = 93%
+cumulative success after <= 2 repair rounds: 71/76 = 93%
+cumulative success after <= 3 repair rounds: 71/76 = 93%
+cumulative success after <= 4 repair rounds: 71/76 = 93%
+cumulative success after <= 5 repair rounds: 71/76 = 93%
+mean repair rounds over successful slices: 0.20
+thesis baseline (100 slices): 43% first pass -> 93% after 5 rounds, mean 0.85

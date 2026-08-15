@@ -17,6 +17,7 @@ import argparse
 import asyncio
 import csv
 import re
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -55,12 +56,21 @@ async def run_eval(sections: int) -> None:
             continue
         markdown = md_files[0].read_text(encoding="utf-8")
         filt = DualViewFilter(settings=Settings())
-        cleaned, _ = filt.clean(markdown, folder / "images")
+        # clean() physically purges noise images; stage a copy so the
+        # tracked dataset under benchmark/data/ stays pristine
+        images_dir = folder / "images"
+        staged = out_dir / paper / "_images"
+        if images_dir.is_dir():
+            shutil.copytree(images_dir, staged, dirs_exist_ok=True)
+            cleaned, _ = filt.clean(markdown, staged)
+        else:
+            cleaned, _ = filt.clean(markdown, None)
         chapters = split_markdown_into_chapters(cleaned)[:sections]
         library.add_markdown(md_files[0], paper, paper)
 
         print(f"== {paper}: {len(chapters)} sections ==")
         for idx, chapter in enumerate(chapters):
+            llm.reset_budget()  # budget is per-task; client is reused across sections
             chunks = await asyncio.to_thread(library.search, chapter.title, 6)
             if not chunks:
                 print(f"  s{idx}: no evidence retrieved, skip")

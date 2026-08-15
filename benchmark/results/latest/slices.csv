@@ -1,0 +1,77 @@
+paper,slice,title,chars,rounds,success,seconds
+tang_2026,0,A CONVERGENCE ANALYSIS OF ADAPTIVE OPTIMIZ-ERS UNDER FLOATING-POINT QUANTIZATION,390,0,1,8.7
+tang_2026,1,ABSTRACT,1449,0,1,8.0
+tang_2026,2,1 INTRODUCTION,8706,1,1,30.2
+tang_2026,3,2 RELATED WORK,6147,0,1,15.2
+tang_2026,4,3 PRELIMINARIES AND PROBLEM SETUP,37,0,1,5.7
+tang_2026,5,3.1 PRELIMINARIES,3429,1,1,19.3
+tang_2026,6,3.2 PROBLEM SETUP,2433,0,1,9.1
+tang_2026,7,Algorithm 1 Analytical Adaptive Method Quantization Training Framework,953,-1,0,21.9
+tang_2026,8,"Algorithm $\mathbf { 2 } \operatorname { A d a m } ( \mathbf { W } _ { t } , \ma",700,0,1,7.1
+tang_2026,9,"Algorithm $3 \mathrm { M u o n } ( \mathbf { W } _ { t } , \mathbf { G } _ { t }",2467,0,1,10.4
+tang_2026,10,4 MAIN RESULTS,3554,0,1,11.2
+tang_2026,11,4.1 THEORETICAL RESULTS OF ADAM,6239,0,1,15.9
+tang_2026,12,4.2 THEORETICAL RESULTS OF MUON,5720,0,1,15.0
+tang_2026,13,5 CONCLUSION AND LIMITATIONS,2389,0,1,8.7
+tang_2026,14,ACKNOWLEDGMENTS,254,0,1,5.8
+tang_2026,15,ETHICS STATEMENT,658,0,1,5.9
+tang_2026,16,REPRODUCIBILITY STATEMENT,705,0,1,5.9
+tang_2026,17,REFERENCES (part 1),9217,0,1,25.1
+tang_2026,18,REFERENCES (part 2),6906,1,1,33.9
+tang_2026,19,USE OF LARGE LANGUAGE MODELS,1246,0,1,7.4
+tang_2026,20,A PROOF OF THEOREM 4.5,26,0,1,12.9
+tang_2026,21,A.1 PRELIMINARIES (part 1),11914,-1,0,73.3
+tang_2026,22,A.1 PRELIMINARIES (part 2),541,0,1,6.7
+tang_2026,23,A.2 DETAILED PROOF (part 1),11787,0,1,22.7
+tang_2026,24,A.2 DETAILED PROOF (part 2),11783,0,1,26.2
+tang_2026,25,A.2 DETAILED PROOF (part 3),11371,1,1,50.3
+tang_2026,26,A.2 DETAILED PROOF (part 4),8696,0,1,18.2
+tang_2026,27,A.3 PROOF OF LEMMA A.2,3190,0,1,11.0
+tang_2026,28,Part 2: Bounding the difference of the inverse square roots,2640,1,1,16.6
+tang_2026,29,A.4 PROOF OF LEMMA A.3,2456,-1,0,29.6
+tang_2026,30,A.5 PROOF OF LEMMA A.4,2711,1,1,17.9
+tang_2026,31,A.6 PROOF OF LEMMA A.5,5552,0,1,14.8
+tang_2026,32,A.7 PROOF OF LEMMA A.6,3360,1,1,19.7
+tang_2026,33,A.8 PROOF OF LEMMA A.7,3558,0,1,10.7
+tang_2026,34,A.9 PROOF OF LEMMA A.8 (BOUND ON TERM D),4707,1,1,24.3
+tang_2026,35,A.10 PROOF OF LEMMA A.9 (LOWER BOUND ON TERM C),9606,0,1,21.9
+tang_2026,36,A.11 PROOF OF LEMMA A.10,4610,0,1,12.8
+tang_2026,37,A.12 PROOF OF LEMMA A.11,1499,1,1,13.5
+tang_2026,38,A.13 PROOF OF LEMMA A.12,1327,1,1,13.4
+tang_2026,39,A.14 PROOF OF LEMMA A.13,5352,0,1,13.2
+tang_2026,40,A.15 PROOF OF LEMMA A.14 (BOUND ON TERM M),5809,0,1,15.4
+tang_2026,41,B PROOF OF THEOREM 4.6,26,0,1,6.3
+tang_2026,42,B.1 PRELIMINARIES,2779,0,1,10.7
+tang_2026,43,B.2 PROOF OF THEOREM 4.6,8918,1,1,38.8
+tang_2026,44,B.3 PROOF OF LEMMA B.1,1767,0,1,8.2
+tang_2026,45,B.4 PROOF OF LEMMA B.2,790,1,1,11.5
+tang_2026,46,B.5 PROOF OF LEMMA B.3,1513,0,1,8.7
+tang_2026,47,B.6 PROOF OF LEMMA B.4,2273,0,1,9.8
+tang_2026,48,B.7 PROOF OF LEMMA B.5,1831,0,1,8.5
+tang_2026,49,B.8 PROOF OF LEMMA B.6,5831,0,1,16.6
+tang_2026,50,Bound on A.,10492,1,1,52.9
+tang_2026,51,B.9 PROOF OF LEMMA B.7,2099,0,1,9.1
+tang_2026,52,C ADDITIONAL EXPERIMENTS AND DETAILS,40,0,1,5.7
+tang_2026,53,C.1 IMITATING QUANTIZATION AND DEQUANTIZATION,592,0,1,6.2
+tang_2026,54,C.2 SYNTHETIC EXPERIMENTS,2233,1,1,16.0
+tang_2026,55,C.3 CIFAR-10 EXPERIMENTS,3453,0,1,13.5
+tang_2026,56,C.4 NANOGPT EXPERIMENTS,7703,0,1,24.8
+ma_lifting,0,Over-parametrization via Lifting for Low-rank Matrix Sensing: Conversion of Spur,181,0,1,5.3
+ma_lifting,1,Abstract,995,0,1,6.0
+ma_lifting,2,1. Introduction,4886,0,1,13.0
+ma_lifting,3,1.1. The power and limitation of over-parametrization,5583,0,1,13.0
+ma_lifting,4,1.2. Sum-of-Squares Optimization,4200,0,1,11.6
+ma_lifting,5,1.3. Our Approach,1580,0,1,7.7
+ma_lifting,6,2. Definitions and Notations,2538,0,1,9.9
+ma_lifting,7,2.1. Notations,1474,0,1,7.4
+ma_lifting,8,3. The Lifted Formulation,2957,0,1,10.8
+ma_lifting,9,4. A Motivating Example,3045,0,1,10.3
+ma_lifting,10,5. Optimization Landscape of the Lifted Problem,252,0,1,6.1
+ma_lifting,11,5.1. FOP and SOP conditions,2344,0,1,11.0
+ma_lifting,12,"5.2. Optimality condition of lifted problem, symmetric rank-1 constraint",7019,0,1,15.0
+ma_lifting,13,6. Numerical Experiments,6319,0,1,15.5
+ma_lifting,14,7. Conclusion,1115,0,1,6.3
+ma_lifting,15,References,7397,0,1,20.6
+ma_lifting,16,A. Definition,2650,0,1,10.2
+ma_lifting,17,B. Proofs (part 1),11999,-1,0,86.2
+ma_lifting,18,B. Proofs (part 2),6547,-1,0,59.9

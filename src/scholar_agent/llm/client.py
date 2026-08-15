@@ -40,6 +40,15 @@ class LLMClient:
     def _exceeded_budget(self) -> bool:
         return self.calls_made >= self.settings.agent_budget_max_calls
 
+    def reset_budget(self) -> None:
+        """Restart the per-task call counter.
+
+        The budget guards one logical task (an agent session or pipeline
+        run) against infinite loops; batch jobs that reuse a single
+        client across many tasks must reset it between tasks.
+        """
+        self.calls_made = 0
+
     async def chat_message(
         self,
         messages: list[dict[str, Any]],

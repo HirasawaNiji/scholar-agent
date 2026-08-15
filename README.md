@@ -102,6 +102,21 @@ make lint         # ruff check + format
 make bench-reflexion   # 真实复现 Reflexion 修复轮次（消耗 API 额度）
 ```
 
+## Benchmark 实测结果
+
+真实 LLM 端点（deepseek-v4-flash）跑完三项基准，总费用约 ¥0.64。原始数据与运行条件见
+[benchmark/results/latest](benchmark/results/latest/README.md)。
+
+**Reflexion 编译自修复**：76 个章节切片，首遍编译通过 75%，1 轮结构化诊断修复后达 **93%**：
+
+![Reflexion cumulative compile success](benchmark/results/latest/cumulative_success.png)
+
+| 基准 | 关键结论 |
+| ---- | ---- |
+| Reflexion 修复 | 75% → 93%（毕业论文基线：43% → 93%，需 5 轮） |
+| 引用忠实度 | 37 条声明中 12 supported / 19 partial / 6 无支撑，加权支撑率 ≈ 58% |
+| RAG 消融 | top-3 检索上下文仅为全文注入的 29%，judge 评分接近（coverage 3.8 vs 4.3）且编译通过率更高 |
+
 ## 目录结构
 
 ```

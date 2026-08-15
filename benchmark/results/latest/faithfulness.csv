@@ -1,0 +1,11 @@
+paper,section,title,claims,supported,partial,unsupported,unverifiable,support_rate
+tang_2026,0,A CONVERGENCE ANALYSIS OF ADAPTIVE OPTIMIZ-ERS UNDER FLOATIN,0,0,0,0,0,0.0
+tang_2026,1,ABSTRACT,3,1,2,0,0,0.667
+tang_2026,2,1 INTRODUCTION,0,0,0,0,0,0.0
+tang_2026,3,2 RELATED WORK,4,3,1,0,0,0.875
+tang_2026,4,3 PRELIMINARIES AND PROBLEM SETUP,5,2,2,1,0,0.6
+ma_lifting,0,Over-parametrization via Lifting for Low-rank Matrix Sensing,7,3,3,1,0,0.643
+ma_lifting,1,Abstract,4,3,0,1,0,0.75
+ma_lifting,2,1. Introduction,4,0,4,0,0,0.5
+ma_lifting,3,1.1. The power and limitation of over-parametrization,5,0,5,0,0,0.5
+ma_lifting,4,1.2. Sum-of-Squares Optimization,5,0,2,3,0,0.2
