@@ -13,7 +13,7 @@ Agent LangGraph ReAct：LLM 自主调度检索/起草/修订/编译工具，护�
 数据层 MinerU/pypdf 解析 + 双重过滤 + 物理切章 + Chroma 持久化文献库
 ```
 
-> 架构设计与决策详见 [docs/architecture.md](docs/architecture.md)；面试问答见 [docs/interview.md](docs/interview.md)。
+> 架构设计与决策详见 [docs/architecture.md](docs/architecture.md)。
 
 ## Quick Start
 
@@ -108,7 +108,7 @@ make bench-reflexion   # 真实复现 Reflexion 修复轮次（消耗 API 额度
 src/scholar_agent/     # 核心包（config/llm/parsing/rag/pipeline/latex/agent/api/ui）
 tests/                 # pytest 套件（mock LLM）
 benchmark/             # 三脚本 + data（两篇样本论文 MD+images）
-docs/                  # architecture.md / interview.md
+docs/                  # architecture.md 架构设计与决策
 scripts/               # download_model.py（bge 模型 hf-mirror 直下）
 examples/              # test_paper.pdf（端到端演示样本）
 ```
