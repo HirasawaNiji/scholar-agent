@@ -1,0 +1,42 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# --- Env & secrets ---
+.env
+.env.local
+
+# --- Runtime artifacts ---
+# anchored to repo root so benchmark/data (sample assets) stays tracked
+/workspace/
+/data/
+chroma/
+mineru_output/
+/benchmark/results/
+*.log
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.toc
+
+# --- Caches ---
+.pytest_cache/
+.ruff_cache/
+.uv/
+hf_cache/
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

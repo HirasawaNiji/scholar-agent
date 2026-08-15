@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.deepseek.com}
+      - LLM_MODEL=${LLM_MODEL:-deepseek-v4-flash}
+    volumes:
+      - scholar-data:/app/data
+      - scholar-workspace:/app/workspace
+
+  ui:
+    # The Streamlit UI talks to the API over HTTP; it reuses the same image
+    # but only needs the python layer (LaTeX runs in the api service).
+    build: .
+    command: ["streamlit", "run", "src/scholar_agent/ui/streamlit_app.py",
+              "--server.address", "0.0.0.0", "--server.port", "8501"]
+    ports:
+      - "8501:8501"
+    environment:
+      - SCHOLAR_API=http://api:8000
+    depends_on:
+      - api
+
+volumes:
+  scholar-data:
+  scholar-workspace:

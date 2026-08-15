@@ -1,0 +1,76 @@
+# ScholarAgent
+
+**对话式学术写作 Copilot** —— 上传文献，通过对话协作完成学术文档的生成与迭代修订。
+
+```
+UI   Streamlit：文献库侧栏 | 对话流（SSE 渲染 agent 思考/工具轨迹）| PDF 预览
+API  FastAPI：/api/documents /api/sessions/{id}/chat(SSE) /api/sessions/{id}/pdf /api/generate
+Agent LangGraph ReAct：LLM 自主调度检索/起草/修订/编译工具，护栏限流
+质量层 引用溯源协议（[C:...] → 源文献 chunk）+ Reviewer faithfulness 校验
+生成层 Planner / Drafter(asyncio 并发) / Compiler + Reflexion 编译自修复
+数据层 MinerU/pypdf 解析 + 双重过滤 + 物理切章 + Chroma 持久化文献库
+```
+
+> 架构设计与决策详见 [docs/architecture.md](docs/architecture.md)；面试问答见 [docs/interview.md](docs/interview.md)。
+
+## Quick Start
+
+```bash
+# 1. 安装依赖（推荐 uv）
+uv venv --python 3.11
+uv sync --extra dev
+
+# 2. 配置模型端点
+copy .env.example .env   # 填入 LLM_API_KEY（任意 OpenAI 兼容端点）
+
+# 3. 启动
+make run-api      # FastAPI :8000
+make run-ui       # Streamlit :8501（访问 http://localhost:8501）
+
+# 可选：Docker 一键起（含 XeLaTeX）
+docker compose up --build
+```
+
+## 三种使用方式
+
+| 模式 | 入口 | 说明 |
+| ---- | ---- | ---- |
+| Copilot 对话 | Streamlit UI / `POST /api/sessions/{id}/chat` | ReAct 循环自主调度工具，SSE 流式返回思考轨迹 |
+| 快速模式 | `POST /api/generate` | Planner→Drafter(并发)→Compiler+Reflexion 流水线一键出 PDF |
+| Benchmark | `benchmark/*.py` | Reflexion 修复轮次 / RAG 消融 / 引用忠实度真实复现 |
+
+## Copilot 工具集（8）
+
+| 工具 | 作用 |
+| ---- | ---- |
+| `search_library` | 检索本地文献库（Chroma），预注册 `[C:...]` 引用 |
+| `search_arxiv` | 搜 arXiv（Atom API，无需 key） |
+| `parse_paper` | PDF/URL/arXiv id → 解析入库 |
+| `plan_document` | 确定性文档骨架（main.tex + 章节树） |
+| `draft_section` | 单章起草（检索证据 → 带引用标注的 LaTeX） |
+| `edit_section` | 章节修订，返回 diff 摘要 |
+| `compile_document` | XeLaTeX 双轮编译 + 确定性 ghost 指针修复 |
+| `verify_citations` | Reviewer faithfulness 审校（supported/partial/unsupported） |
+
+## 测试与质量
+
+```bash
+make test         # 28 tests，全 mock LLM，零费用零网络
+make lint         # ruff check + format
+make bench-reflexion   # 真实复现 Reflexion 修复轮次（消耗 API 额度）
+```
+
+## 目录结构
+
+```
+src/scholar_agent/     # 核心包（config/llm/parsing/rag/pipeline/latex/agent/api/ui）
+tests/                 # pytest 套件（mock LLM）
+benchmark/             # 三脚本 + data（两篇样本论文 MD+images）
+docs/                  # architecture.md / interview.md
+scripts/               # download_model.py（bge 模型 hf-mirror 直下）
+examples/              # test_paper.pdf（端到端演示样本）
+```
+
+## License
+
+MIT
