@@ -1,5 +1,7 @@
 # ScholarAgent
 
+[![CI](https://github.com/HirasawaNiji/scholar-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/HirasawaNiji/scholar-agent/actions/workflows/ci.yml)
+
 **对话式学术写作 Copilot** —— 上传文献，通过对话协作完成学术文档的生成与迭代修订。
 
 ```
@@ -15,21 +17,61 @@ Agent LangGraph ReAct：LLM 自主调度检索/起草/修订/编译工具，护�
 
 ## Quick Start
 
+### 1. Python 依赖
+
 ```bash
-# 1. 安装依赖（推荐 uv）
 uv venv --python 3.11
-uv sync --extra dev
+uv sync --extra dev        # 基础运行 + 测试工具
+# uv sync --extra benchmark   # 需要跑 benchmark 图表时
+# uv sync --extra mineru      # 可选：MinerU 视觉解析后端（见下方说明）
+```
 
-# 2. 配置模型端点
-copy .env.example .env   # 填入 LLM_API_KEY（任意 OpenAI 兼容端点）
+### 2. 配置 LLM 端点
 
-# 3. 启动
+```bash
+copy .env.example .env     # Windows；Linux/macOS 用 cp
+# 填入 LLM_API_KEY（任意 OpenAI 兼容端点：DeepSeek/Qwen/Moonshot/Ollama…）
+```
+
+### 3. 下载嵌入模型（**仓库不含模型权重**，约 100MB）
+
+```bash
+uv run python scripts/download_model.py   # bge-small-zh-v1.5 → data/models/
+# 在 .env 追加：EMBEDDING_MODEL=./data/models/bge-small-zh-v1.5
+# 国内网络可在 .env 打开 HF_ENDPOINT=https://hf-mirror.com
+```
+
+### 4. 安装 LaTeX 引擎（**仓库不含**，编译出 PDF 必需）
+
+```bash
+# Windows（MiKTeX，首次编译会自动安装缺失宏包）：
+winget install MiKTeX.MiKTeX
+# 若 xelatex 不在 PATH，在 .env 追加：
+# LATEX_ENGINE=C:/Users/<you>/AppData/Local/Programs/MiKTeX/miktex/bin/x64/xelatex.exe
+
+# Ubuntu/Debian：
+sudo apt install texlive-xetex texlive-lang-chinese texlive-latex-extra fonts-noto-cjk
+```
+
+### 5. 启动
+
+```bash
 make run-api      # FastAPI :8000
 make run-ui       # Streamlit :8501（访问 http://localhost:8501）
 
-# 可选：Docker 一键起（含 XeLaTeX）
+# 可选：Docker 一键起（镜像自带 XeLaTeX 与中文字体）
 docker compose up --build
 ```
+
+### 仓库之外的大文件说明
+
+clone 后仓库只有源码（约 6MB），以下三类依赖需按上面步骤自行准备：
+
+| 依赖 | 大小 | 位置 | 说明 |
+| ---- | ---- | ---- | ---- |
+| bge-small-zh-v1.5 | ~100MB | `data/models/`（gitignored） | `scripts/download_model.py` 直连下载，支持断点续传 |
+| MinerU 视觉解析模型 | 数 GB | 用户缓存目录（`~/.cache/modelscope` 等） | 仅 `uv sync --extra mineru` 后首次解析时自动下载；**不安装则自动降级 pypdf 后端**，功能可用但公式识别减弱 |
+| MiKTeX 宏包 | 按需 | MiKTeX 自身管理 | 首次编译自动补装（mpm AutoInstall） |
 
 ## 三种使用方式
 
