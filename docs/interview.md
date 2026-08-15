@@ -28,7 +28,7 @@ ScholarAgent 是对话式学术写作 Copilot：用户上传文献，通过对�
 
 **Q5：ReAct 循环怎么防止失控？**
 
-三道护栏：recursion_limit=25 限制循环深度；LLM 调用预算计数器（40 次）在 client 层拦截（而非 agent 层，因为所有调用必经 client）；工具白名单——未知工具名不崩溃而是内联返回错误消息让 LLM 自行纠正。
+三道护栏：recursion_limit=25 限制循环深度；LLM 调用预算计数器（40 次）在 client 层拦截（而非 agent 层，因为所有调用必经 client）；工具白名单——未知工具名不崩溃而是内联返回错误消息让 LLM 自行纠正。注意预算语义是 per-task：批量任务（benchmark）在每个任务前调 `reset_budget()`，否则计数器跨任务累计会误杀（见踩坑实录案例 4）。
 
 **Q6：工具失败怎么办？**
 
@@ -105,3 +105,63 @@ edit_section 的句级 diff——现在修订是整章重写，句级定位（�
 **Q20：93% 的数据能直接写在简历上吗？**
 
 原始数据（100 切片）来自毕业论文实验环境；新仓库的 benchmark 用相同协议在两篇论文上真实复现，简历引用时应以 benchmark/results 的最新 CSV 为准，并注明测量条件（模型、切片数、轮数上限）。数据诚实是这类项目面试的生死线。
+
+---
+
+## 开发途中踩坑实录（排查案例集）
+
+> 面试官问"开发中遇到过什么难题"时的弹药库。每个案例按 现象 → 排查 → 根因 → 修复 讲述，
+> 全部真实发生在端到端验证与 benchmark 阶段。
+
+**案例 1：推理模型"成功返回"但内容为空**
+
+- 现象：章节起草全部产出 2 字节的空 .tex 文件，HTTP 200 无任何报错。
+- 排查：写探针脚本直连 chat/completions 打印原始响应，发现 usage 显示 156 个 completion tokens 中 140 个是 reasoning_tokens——deepseek-v4 是推理模型，思考过程吃光了 max_tokens 预算，content 字段只剩空串。
+- 修复：client 层默认注入 `extra_body={"thinking": {"type": "disabled"}}` 关闭思考模式；同时把空响应拦截从 `content is None` 改为 `not content`（空字符串也重试）。
+- 面试点：**200 不等于成功**——对生成式 API 要做语义级校验；实测过三种关思考参数（enable_thinking/chat_template_kwargs/thinking.type），只有最后一种在该端点生效，这是"读文档不如做实验"的例子。
+
+**案例 2：修复器把半个文件写进磁盘**
+
+- 现象：Reflexion 修复后 `\begin{proof} ended by \end{document}`，章节文件尾部断在公式中间。
+- 排查：对比修复前后文件字节数与输出 token 上限，确认 fixer 全量重写 6 个文件时被输出预算截断，半截内容直接落盘。
+- 修复：两重防护——①不再全量重写，按编译日志的错误行（`! ...` / `l.123`）归因出错误文件，只重写该文件；②落盘前用 Counter 校验 `\begin{x}`/`\end{x}` 配平，不平衡判定为截断产物，保留旧版。
+- 面试点：**LLM 输出不可信，落盘前必须有结构校验**；"用确定性规则给 LLM 输出兜底"是本项目反复出现的设计模式（同案例 3）。
+
+**案例 3：模型写了不存在的引用命令**
+
+- 现象：`Undefined control sequence \citep`——项目没有 .bib 文件，模型却按 natbib 习惯写了 \citep。
+- 修复：确定性 purge——无 .bib 时编译前用正则从所有 .tex 剥离 `\cite\w*` 系命令（`remove_unresolved_citations`），而不是指望 prompt 里写"不要用 cite"。
+- 面试点：**"机械归工具，判断归 LLM"**——能从语法层面确定性解决的问题不消耗 LLM 调用，也不赌模型服从性。
+
+**案例 4：护栏误伤——benchmark 79% 的切片被预算计数器秒杀**
+
+- 现象：reflexion_bench 首跑成功率只有 21%，slice 018 起全部报 `LLM budget exhausted (40/40 calls)`。
+- 排查：前 17 个切片完全正常，说明流水线本身没问题；错误指向 client 层的调用预算计数器。原来 40 次上限是为防 ReAct agent 死循环设计的**进程级累计**计数器，而 benchmark 复用同一个 client 跑 76 个切片，第 18 个切片继承了前面的计数瞬间触顶。
+- 修复：新增 `LLMClient.reset_budget()`，批量任务在每个逻辑任务前重置——预算的语义本来就是 per-task 而非 per-process。
+- 面试点：**护栏的作用域要和任务边界对齐**；这也是"测试全绿但真实运行翻车"的典型——28 个单元测试全部 mock，恰恰覆盖不到跨任务的计数器状态。
+
+**案例 5：benchmark 每跑一次就蚕食一遍数据集**
+
+- 现象：跑完 benchmark 后 `git status` 显示 benchmark/data 下 16 张图片被删除。
+- 排查：`DualViewFilter.clean()` 会物理删除噪音图——生产链路里它处理的是 workspace 副本没问题，但 benchmark 脚本直接把原始数据目录传了进去。
+- 修复：三个 benchmark 脚本先把图片 copytree 到输出目录再 clean；被删的图用 `git checkout` 恢复。
+- 面试点：**带副作用的函数，调用方必须区分"工作副本"与"源数据"**；数据集应当视为只读资产。
+
+**案例 6：降级后端让全文塞进一章**
+
+- 现象：pypdf 降级解析的 PDF 产出无标题 Markdown → 切章器切不开 → 全文塞一章 → drafter 输出超限，`File ended while scanning use of \align`。
+- 修复：双管齐下——max_tokens 8192→16384；切章器加兜底，单章超过 12000 字符时按空行边界贪心打包子切分（章名加 part N 后缀）。
+- 面试点：解析后端降级是常态路径而非异常路径，下游每一层都要有尺寸兜底。
+
+**案例 7：LangChain 工具转 OpenAI function schema 的两连击 400**
+
+- 现象：Copilot 会话一发起就 400，先报 `schema must be of type object`，修完又报 `Failed to deserialize the JSON body`。
+- 排查与修复：①langchain 的 `tool.args` 只是裸 properties map，DeepSeek 要求完整 JSON Schema 包装 `{"type":"object","properties":...,"required":[...]}`（required 由无 default 的参数推导）；②openai SDK 无法序列化 LangChain 消息对象，需要写 `_to_api_message`/`_to_lc_message` 做请求/响应双向转换。
+- 面试点：**框架抽象在边界处漏水**——两次都是裸 HTTP 探针先复现、再定位差异（探针成功而会话失败 → 差异必在会话独有的消息对象上）。
+
+**案例 8：.env 明明改对了，配置却不生效**
+
+- 现象：更新 .env 后模型名仍读旧值。
+- 排查：三重坑叠加——文件带 UTF-8 BOM、pydantic-settings 在无关目录找到影子 .env、变量名拼写差异。
+- 修复：config 层显式定义 `_env_file()` 定位策略：优先 cwd 下含 `LLM_API_KEY` 字样的 .env，否则回退仓库根；写 .env 一律 UTF-8 无 BOM。
+- 面试点：配置加载的可预测性要写进代码而不是依赖用户行为。

@@ -1,6 +1,20 @@
 # Benchmark 结果快照（2026-08-15）
 
-真实 LLM 端点运行产物。时间戳原始目录（含逐 slice 工作区）不入 git，本目录为精选快照。
+真实 LLM 端点运行产物。时间戳原始目录（含逐 slice 工作区）不入 git，本目录为精选快照：
+关键产物（CSV/图/汇总）直接平铺，逐 slice 全量证据打包在同目录的 `*-detail.zip` 中。
+
+## 文件清单
+
+| 文件 | 内容 |
+| ---- | ---- |
+| `summary.txt` / `slices.csv` / `cumulative_success.png` | Reflexion 基准汇总、逐切片记录、累计成功率曲线 |
+| `faithfulness.csv` | 引用忠实度逐节判定 |
+| `ablation.csv` | RAG 消融逐章判定 |
+| `reflexion-*-detail.zip` | 76 个切片的完整证据（.tex 生成稿 / 编译 .log / main.pdf / aux），不含重复图片 |
+| `faithfulness-*-detail.zip` | 10 节的起草稿（.tex.src，含 `[C:...]` markers） |
+| `rag-ablation-*-detail.zip` | 36 个 regime 工作区（草稿 + 编译日志） |
+
+重新打包（原始时间戳目录还在本机时）：`uv run python scripts/archive_results.py`
 
 ## 运行条件
 
