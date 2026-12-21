@@ -137,9 +137,13 @@ async def task_pdf(task_id: str):
 # ----------------------------------------------------------------------
 @app.post("/api/sessions", response_model=SessionInfo, tags=["copilot"])
 async def create_session():
+    from ..llm.client import LLMNotConfiguredError
     from .sessions import session_manager
 
-    handler = session_manager.create()
+    try:
+        handler = session_manager.create()
+    except LLMNotConfiguredError as exc:
+        raise HTTPException(503, str(exc)) from exc
     return SessionInfo(session_id=handler.session_id)
 
 
@@ -177,4 +181,8 @@ async def session_pdf(session_id: str):
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "model": settings.llm_model}
+    return {
+        "status": "ok",
+        "model": settings.llm_model,
+        "llm_configured": bool(settings.llm_api_key.strip()),
+    }

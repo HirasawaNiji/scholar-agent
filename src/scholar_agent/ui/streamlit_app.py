@@ -41,6 +41,16 @@ _EVENT_ICON = {
 
 
 @st.cache_data(ttl=10)
+def fetch_health() -> dict | None:
+    try:
+        resp = httpx.get(f"{API_BASE}/api/health", timeout=5)
+        resp.raise_for_status()
+        return resp.json()
+    except httpx.HTTPError:
+        return None
+
+
+@st.cache_data(ttl=10)
 def fetch_documents() -> list[dict]:
     try:
         resp = httpx.get(f"{API_BASE}/api/documents", timeout=10)
@@ -131,6 +141,10 @@ def ensure_session() -> str | None:
     if "copilot_session_id" not in st.session_state:
         try:
             resp = httpx.post(f"{API_BASE}/api/sessions", timeout=15)
+            if resp.status_code == 503:
+                detail = resp.json().get("detail", "LLM_API_KEY 未配置")
+                st.warning(f"⚙️ 暂无法创建对话：{detail}")
+                return None
             resp.raise_for_status()
             st.session_state.copilot_session_id = resp.json()["session_id"]
         except httpx.HTTPError as exc:
@@ -252,6 +266,14 @@ col_chat, col_pdf = st.columns([0.46, 0.54])
 with col_chat:
     st.title("🎓 ScholarAgent")
     st.caption("Conversational academic writing copilot — the agent plans, retrieves, drafts, verifies and compiles.")
+    health_info = fetch_health()
+    if health_info is None:
+        st.warning(f"⚠️ 无法连接后端服务 `{API_BASE}`，请先启动 FastAPI 后端。")
+    elif not health_info.get("llm_configured", True):
+        st.info(
+            "⚙️ 未检测到 `LLM_API_KEY` 配置：当前可浏览界面与文献库，"
+            "在项目根目录 `.env` 中填入 `LLM_API_KEY`（参考 `.env.example`）并重启后端后即可启用 Copilot 对话与生成。"
+        )
     render_chat()
     if prompt := st.chat_input("Ask the copilot to research, write or revise..."):
         send_chat(prompt)

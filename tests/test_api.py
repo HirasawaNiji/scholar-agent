@@ -15,7 +15,25 @@ client = TestClient(app)
 def test_health():
     resp = client.get("/api/health")
     assert resp.status_code == 200
-    assert resp.json()["status"] == "ok"
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert "llm_configured" in body
+
+
+def test_create_session_without_llm_key_returns_503(monkeypatch, tmp_path):
+    from scholar_agent.config import Settings
+    from scholar_agent.llm.client import reset_llm_client
+
+    monkeypatch.chdir(tmp_path)
+    reset_llm_client()
+    monkeypatch.setattr(
+        "scholar_agent.llm.client.get_settings",
+        lambda: Settings(llm_api_key=""),
+    )
+    resp = client.post("/api/sessions")
+    assert resp.status_code == 503
+    assert "LLM_API_KEY" in resp.json()["detail"]
+    reset_llm_client()
 
 
 def test_documents_empty():
