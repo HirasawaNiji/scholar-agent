@@ -26,9 +26,17 @@ from ..config import Settings, get_settings
 logger = logging.getLogger(__name__)
 
 
+class LLMNotConfiguredError(RuntimeError):
+    """Raised when LLM_API_KEY is missing or blank."""
+
+
 class LLMClient:
     def __init__(self, settings: Settings | None = None):
         self.settings = settings or get_settings()
+        if not self.settings.llm_api_key.strip():
+            raise LLMNotConfiguredError(
+                "LLM_API_KEY is not configured. Copy .env.example to .env and set LLM_API_KEY."
+            )
         self._client = AsyncOpenAI(
             api_key=self.settings.llm_api_key,
             base_url=self.settings.llm_base_url,
@@ -137,4 +145,4 @@ def reset_llm_client() -> None:
     _client = None
 
 
-__all__ = ["LLMClient", "get_llm_client", "reset_llm_client"]
+__all__ = ["LLMClient", "LLMNotConfiguredError", "get_llm_client", "reset_llm_client"]
